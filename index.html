@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Nebula Splitter</title>
+    
+
+  </head>
+    
+  <body>
+  <html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nebula Splitter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: radial-gradient(ellipse at center, #1a0a2e 0%, #0f0520 50%, #000000 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background-image: 
+        radial-gradient(2px 2px at 20% 30%, white, transparent),
+        radial-gradient(2px 2px at 60% 70%, white, transparent),
+        radial-gradient(1px 1px at 50% 50%, white, transparent),
+        radial-gradient(1px 1px at 80% 10%, white, transparent),
+        radial-gradient(2px 2px at 90% 60%, white, transparent),
+        radial-gradient(1px 1px at 33% 80%, white, transparent);
+      background-size: 200% 200%;
+      opacity: 0.4;
+      animation: stars 200s linear infinite;
+    }
+
+    @keyframes stars {
+      from { transform: translate(0, 0); }
+      to { transform: translate(-50%, -50%); }
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 100%);
+      border-radius: 16px;
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      padding: 28px;
+      border: 1px solid #2a2a2a;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #2a2a2a;
+      background: linear-gradient(180deg, rgba(255, 105, 180, 0.1) 0%, rgba(64, 224, 208, 0.1) 100%);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      background: linear-gradient(135deg, #ff69b4 0%, #ff1493 25%, #da70d6 50%, #40e0d0 75%, #4169e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+      font-weight: bold;
+      text-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
+    }
+
+    .header p {
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .transport-bar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      padding: 20px;
+      background: linear-gradient(145deg, #0a0a0a 0%, #1a1a1a 100%);
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn {
+      padding: 14px 28px;
+      background: linear-gradient(145deg, #ff69b4, #ff1493);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 
+        0 4px 15px rgba(255, 105, 180, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn:hover {
+      background: linear-gradient(145deg, #ff1493, #da70d6);
+      transform: translateY(-2px);
+      box-shadow: 
+        0 6px 20px rgba(255, 105, 180, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.running {
+      background: linear-gradient(145deg, #40e0d0, #4169e1);
+      box-shadow: 
+        0 4px 15px rgba(64, 224, 208, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn.running:hover {
+      background: linear-gradient(145deg, #4169e1, #6495ed);
+      box-shadow: 
+        0 6px 20px rgba(64, 224, 208, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    canvas {
+      background: #000000;
+      border-radius: 8px;
+      border: 2px solid #2a2a2a;
+      box-shadow: 
+        inset 0 2px 8px rgba(0, 0, 0, 0.8),
+        0 0 20px rgba(255, 105, 180, 0.2);
+    }
+
+    .meter {
+      flex: 1;
+      max-width: 200px;
+      height: 24px;
+      background: #000000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #2a2a2a;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff69b4 0%, #ff1493 30%, #da70d6 60%, #40e0d0 90%, #4169e1 100%);
+      width: 0%;
+      transition: width 0.1s;
+      box-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: linear-gradient(145deg, #0a0a0a 0%, #1a1a1a 100%);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      background: linear-gradient(135deg, #ff69b4, #da70d6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #2a2a2a;
+      font-weight: bold;
+    }
+
+    .control-group {
+      margin-bottom: 20px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    select, input[type="range"] {
+      width: 100%;
+      padding: 10px;
+      background: #000000;
+      color: #e0e0e0;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    select:focus, input[type="range"]:focus {
+      outline: none;
+      border-color: #ff69b4;
+      box-shadow: 
+        inset 0 2px 6px rgba(0, 0, 0, 0.5),
+        0 0 8px rgba(255, 105, 180, 0.4);
+    }
+
+    input[type="range"] {
+      padding: 0;
+      height: 36px;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(145deg, #ff69b4, #ff1493);
+      cursor: pointer;
+      border-radius: 50%;
+      box-shadow: 
+        0 0 10px rgba(255, 105, 180, 0.6),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(145deg, #ff69b4, #ff1493);
+      cursor: pointer;
+      border-radius: 50%;
+      border: none;
+      box-shadow: 
+        0 0 10px rgba(255, 105, 180, 0.6),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .mod-matrix {
+      background: linear-gradient(145deg, #0a0a0a 0%, #1a1a1a 100%);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      margin-bottom: 28px;
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .mod-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 100px 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 18px;
+      background: #000000;
+      border-radius: 8px;
+      border-left: 3px solid transparent;
+      border-image: linear-gradient(180deg, #ff69b4, #da70d6) 1;
+      box-shadow: 
+        inset 0 1px 3px rgba(0, 0, 0, 0.8),
+        0 2px 8px rgba(255, 105, 180, 0.15);
+    }
+
+    .mod-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .mod-label {
+      font-size: 12px;
+      background: linear-gradient(135deg, #ff69b4, #da70d6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .mod-source-label {
+      font-size: 9px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .mod-arrow {
+      font-size: 20px;
+      background: linear-gradient(90deg, #ff69b4, #40e0d0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      opacity: 0.7;
+    }
+
+    .mod-row select {
+      font-size: 12px;
+      padding: 10px;
+      background: #0a0a0a;
+      border: 1px solid #2a2a2a;
+    }
+
+    .mod-row input[type="range"] {
+      height: 36px;
+      background: #0a0a0a;
+      border: 1px solid #2a2a2a;
+    }
+
+    .depth-value {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      background: linear-gradient(135deg, #40e0d0, #4169e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: bold;
+      pointer-events: none;
+    }
+
+    .mod-depth-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .output-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      background: linear-gradient(145deg, #0a0a0a 0%, #1a1a1a 100%);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      box-shadow: 
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 4px 15px rgba(0, 0, 0, 0.5);
+    }
+
+    .toggle-switch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toggle-switch input[type="checkbox"] {
+      width: 52px;
+      height: 28px;
+      appearance: none;
+      background: #000000;
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+      border: 1px solid #2a2a2a;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .toggle-switch input[type="checkbox"]:checked {
+      background: linear-gradient(145deg, #ff69b4, #da70d6);
+      box-shadow: 
+        inset 0 2px 6px rgba(0, 0, 0, 0.3),
+        0 0 10px rgba(255, 105, 180, 0.4);
+    }
+
+    .toggle-switch input[type="checkbox"]::before {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffffff, #e0e0e0);
+      top: 2px;
+      left: 2px;
+      transition: left 0.3s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .toggle-switch input[type="checkbox"]:checked::before {
+      left: 26px;
+    }
+
+    .btn-small {
+      padding: 10px 18px;
+      background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+      color: #e0e0e0;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-small:hover {
+      background: linear-gradient(145deg, #3a3a3a, #2a2a2a);
+      transform: translateY(-1px);
+      box-shadow: 
+        0 4px 12px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-small.active {
+      background: linear-gradient(145deg, #ff69b4, #ff1493);
+      color: white;
+      border-color: #ff1493;
+      box-shadow: 
+        0 2px 8px rgba(255, 105, 180, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-small.active:hover {
+      background: linear-gradient(145deg, #ff1493, #da70d6);
+      box-shadow: 
+        0 4px 12px rgba(255, 105, 180, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .mod-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      
+      .mod-arrow {
+        display: none;
+      }
+      
+      .output-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>◢ Nebula Splitter ◣</h1>
+      <p>Dual-Osc Digital Chaos Synthesizer</p>
+    </div>
+
+    <div class="transport-bar">
+      <button id="btnTransport" class="btn">Start Audio</button>
+      <canvas id="scopeCanvas" width="400" height="100"></canvas>
+      <div class="meter">
+        <div id="meterOutput" class="meter-fill"></div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-title">⚙ Voice</div>
+        
+        <div class="control-group">
+          <label for="selectMode">Synthesis Mode</label>
+          <select id="selectMode">
+            <option value="phaseDist">Phase Distortion</option>
+            <option value="fm">FM / Phase Mod</option>
+            <option value="trackHold">Track & Hold</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="knobPitch">Pitch</label>
+          <input type="range" id="knobPitch" min="0" max="1" step="0.001" value="0.45">
+        </div>
+
+        <div class="control-group">
+          <label for="knobPitchFine">Fine Tune</label>
+          <input type="range" id="knobPitchFine" min="0" max="1" step="0.001" value="0.5">
+        </div>
+
+        <div class="control-group">
+          <label for="knobWs1">Shape A</label>
+          <input type="range" id="knobWs1" min="0" max="1" step="0.01" value="0.5">
+        </div>
+
+        <div class="control-group">
+          <label for="knobWs2">Shape B / Depth</label>
+          <input type="range" id="knobWs2" min="0" max="1" step="0.01" value="0.5">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">◈ Mod Sources</div>
+        
+        <div class="control-group">
+          <label for="sliderLfoRate">LFO Rate</label>
+          <input type="range" id="sliderLfoRate" min="0" max="1" step="0.01" value="0.3">
+        </div>
+
+        <div class="control-group">
+          <label for="selectLfoRange">LFO Range</label>
+          <select id="selectLfoRange">
+            <option value="slow">Slow</option>
+            <option value="medium">Medium</option>
+            <option value="fast">Fast</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="sliderRunglerRate">Chaos Rate</label>
+          <input type="range" id="sliderRunglerRate" min="0" max="1" step="0.01" value="0.4">
+        </div>
+
+        <div class="control-group">
+          <button id="btnRunglerFreeze" class="btn-small">Freeze Chaos</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mod-matrix">
+      <div class="panel-title">⟿ Modulation Patch Matrix</div>
+      
+      <div class="mod-row">
+        <div class="mod-label">Pitch Mod</div>
+        <div>
+          <div class="mod-source-label">Source</div>
+          <select id="selectPitchModSource">
+            <option value="none">— None —</option>
+            <option value="lfo">LFO Triangle</option>
+            <option value="rungler">Chaos Steps</option>
+          </select>
+        </div>
+        <div class="mod-arrow">→</div>
+        <div class="mod-depth-container">
+          <div class="mod-source-label">Amount <span id="valuePitchModDepth" class="depth-value">0%</span></div>
+          <input type="range" id="sliderPitchModDepth" min="0" max="1" step="0.01" value="0">
+        </div>
+      </div>
+
+      <div class="mod-row">
+        <div class="mod-label">Shape A Mod</div>
+        <div>
+          <div class="mod-source-label">Source</div>
+          <select id="selectWs1ModSource">
+            <option value="none">— None —</option>
+            <option value="lfo" selected>LFO Triangle</option>
+            <option value="rungler">Chaos Steps</option>
+          </select>
+        </div>
+        <div class="mod-arrow">→</div>
+        <div class="mod-depth-container">
+          <div class="mod-source-label">Amount <span id="valueWs1ModDepth" class="depth-value">30%</span></div>
+          <input type="range" id="sliderWs1ModDepth" min="0" max="1" step="0.01" value="0.3">
+        </div>
+      </div>
+
+      <div class="mod-row">
+        <div class="mod-label">Shape B Mod</div>
+        <div>
+          <div class="mod-source-label">Source</div>
+          <select id="selectWs2ModSource">
+            <option value="none">— None —</option>
+            <option value="lfo">LFO Triangle</option>
+            <option value="rungler" selected>Chaos Steps</option>
+          </select>
+        </div>
+        <div class="mod-arrow">→</div>
+        <div class="mod-depth-container">
+          <div class="mod-source-label">Amount <span id="valueWs2ModDepth" class="depth-value">40%</span></div>
+          <input type="range" id="sliderWs2ModDepth" min="0" max="1" step="0.01" value="0.4">
+        </div>
+      </div>
+    </div>
+
+    <div class="output-controls">
+      <div class="control-group">
+        <label for="sliderOutputLevel">Output Level</label>
+        <input type="range" id="sliderOutputLevel" min="0" max="1" step="0.01" value="0.7">
+      </div>
+
+      <div class="control-group">
+        <div class="toggle-switch">
+          <label for="toggleLimiter">Limiter</label>
+          <input type="checkbox" id="toggleLimiter" checked>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class KastleEngine {
+      constructor() {
+        this.ctx = null;
+        this.running = false;
+        this.params = {
+          mode: 'phaseDist',
+          pitchBase: 220,
+          pitchFineSemis: 0,
+          ws1: 0.5,
+          ws2: 0.5,
+          lfoRateNorm: 0.3,
+          lfoRange: 'slow',
+          runglerRateNorm: 0.4,
+          runglerFrozen: false,
+          pitchModSource: 'none',
+          pitchModDepthNorm: 0,
+          ws1ModSource: 'lfo',
+          ws1ModDepthNorm: 0.3,
+          ws2ModSource: 'rungler',
+          ws2ModDepthNorm: 0.4,
+          outputLevel: 0.7,
+          limiterOn: true
+        };
+        
+        this.phase = 0;
+        this.phase2 = 0;
+        this.lfoPhase = 0;
+        this.lfoValue = 0;
+        this.runglerValue = 0.5;
+        this.runglerPhase = 0;
+        this.runglerShiftReg = 0b10110011;
+        this.tahSample = 0;
+        this.tahPhase = 0;
+        
+        this.wavetable = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          this.wavetable[i] = Math.sin((i / 256) * Math.PI * 2);
+        }
+      }
+
+      async init() {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        this.scriptNode = this.ctx.createScriptProcessor(2048, 0, 1);
+        this.gainNode = this.ctx.createGain();
+        this.analyser = this.ctx.createAnalyser();
+        
+        this.analyser.fftSize = 2048;
+        this.analyser.smoothingTimeConstant = 0.8;
+        
+        this.scriptNode.onaudioprocess = (e) => this.processAudio(e);
+        
+        this.scriptNode.connect(this.gainNode);
+        this.gainNode.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+        
+        this.updateGain();
+      }
+
+      start() {
+        if (!this.ctx) return;
+        this.ctx.resume();
+        this.running = true;
+      }
+
+      stop() {
+        if (!this.ctx) return;
+        this.ctx.suspend();
+        this.running = false;
+      }
+
+      updateGain() {
+        if (this.gainNode) {
+          this.gainNode.gain.value = this.params.outputLevel;
+        }
+      }
+
+      processAudio(e) {
+        const output = e.outputBuffer.getChannelData(0);
+        const sampleRate = this.ctx.sampleRate;
+        const bufferSize = output.length;
+
+        for (let i = 0; i < bufferSize; i++) {
+          const lfoRangeMultiplier = {
+            slow: 1,
+            medium: 10,
+            fast: 50
+          }[this.params.lfoRange];
+          
+          const lfoRate = this.mapRange(this.params.lfoRateNorm, 0, 1, 0.02, 20) * lfoRangeMultiplier;
+          const lfoIncrement = (lfoRate / sampleRate) * 2;
+          this.lfoPhase += lfoIncrement;
+          if (this.lfoPhase > 1) this.lfoPhase -= 2;
+          this.lfoValue = this.lfoPhase;
+
+          if (!this.params.runglerFrozen) {
+            const runglerRate = this.mapRange(this.params.runglerRateNorm, 0, 1, 0.2, 8);
+            const runglerIncrement = runglerRate / sampleRate;
+            this.runglerPhase += runglerIncrement;
+            
+            if (this.runglerPhase >= 1.0) {
+              this.runglerPhase -= 1.0;
+              const bit = Math.random() > 0.5 ? 1 : 0;
+              this.runglerShiftReg = ((this.runglerShiftReg << 1) | bit) & 0xFF;
+              this.runglerValue = this.runglerShiftReg / 255.0;
+            }
+          }
+
+          const modSources = {
+            none: 0,
+            lfo: this.lfoValue,
+            rungler: this.runglerValue * 2 - 1
+          };
+
+          const pitchMod = modSources[this.params.pitchModSource] * this.params.pitchModDepthNorm * 24;
+          const ws1Mod = modSources[this.params.ws1ModSource] * this.params.ws1ModDepthNorm;
+          const ws2Mod = modSources[this.params.ws2ModSource] * this.params.ws2ModDepthNorm;
+
+          const finalPitch = this.params.pitchBase * Math.pow(2, (pitchMod + this.params.pitchFineSemis) / 12);
+          const finalWs1 = this.clamp(this.params.ws1 + ws1Mod, 0, 1);
+          const finalWs2 = this.clamp(this.params.ws2 + ws2Mod, 0, 1);
+
+          let sample = 0;
+
+          if (this.params.mode === 'phaseDist') {
+            sample = this.synthesizePhaseDist(finalPitch, finalWs1, finalWs2, sampleRate);
+          } else if (this.params.mode === 'fm') {
+            sample = this.synthesizeFM(finalPitch, finalWs1, finalWs2, sampleRate);
+          } else if (this.params.mode === 'trackHold') {
+            sample = this.synthesizeTrackHold(finalPitch, finalWs1, finalWs2, sampleRate);
+          }
+
+          if (this.params.limiterOn) {
+            sample = this.softClip(sample);
+          }
+
+          output[i] = sample;
+        }
+      }
+
+      synthesizePhaseDist(freq, ws1, ws2, sampleRate) {
+        const phaseInc = (freq / sampleRate) * 256;
+        this.phase = (this.phase + phaseInc) % 256;
+        
+        let warpedPhase = this.phase;
+        const distortion = ws1 * 2;
+        warpedPhase = this.phase + Math.sin((this.phase / 256) * Math.PI * 2) * distortion * 50;
+        
+        const idx = Math.floor(warpedPhase) & 255;
+        let sample = this.wavetable[idx];
+        
+        sample = sample * (1 + ws2 * 0.5);
+        
+        return sample * 0.3;
+      }
+
+      synthesizeFM(freq, ws1, ws2, sampleRate) {
+        const phaseInc = (freq / sampleRate);
+        const modRatio = 1 + ws1 * 4;
+        
+        this.phase = (this.phase + phaseInc) % 1;
+        this.phase2 = (this.phase2 + phaseInc * modRatio) % 1;
+        
+        const modDepth = ws2 * 10;
+        const modulator = Math.sin(this.phase2 * Math.PI * 2);
+        const modulatedPhase = (this.phase + modulator * modDepth) * 256;
+        
+        const idx = Math.floor(modulatedPhase) & 255;
+        const sample = this.wavetable[idx];
+        
+        return sample * 0.3;
+      }
+
+      synthesizeTrackHold(freq, ws1, ws2, sampleRate) {
+        const phaseInc = (freq / sampleRate) * 256;
+        this.phase = (this.phase + phaseInc) % 256;
+        
+        const holdRate = 1 + ws2 * 50;
+        const holdInc = holdRate / sampleRate;
+        this.tahPhase += holdInc;
+        
+        if (this.tahPhase >= 1.0) {
+          this.tahPhase -= 1.0;
+          const idx = Math.floor(this.phase) & 255;
+          this.tahSample = this.wavetable[idx];
+        }
+        
+        const filtered = this.tahSample * (1 + ws1 * 0.5);
+        
+        return filtered * 0.3;
+      }
+
+      softClip(x) {
+        const threshold = 0.7;
+        if (x > threshold) {
+          return threshold + (x - threshold) / (1 + Math.pow((x - threshold) / (1 - threshold), 2));
+        } else if (x < -threshold) {
+          return -threshold + (x + threshold) / (1 + Math.pow((x + threshold) / (1 - threshold), 2));
+        }
+        return x;
+      }
+
+      mapRange(value, inMin, inMax, outMin, outMax) {
+        return outMin + (value - inMin) * (outMax - outMin) / (inMax - inMin);
+      }
+
+      clamp(value, min, max) {
+        return Math.max(min, Math.min(max, value));
+      }
+    }
+
+    const engine = new KastleEngine();
+    let scopeAnimationId = null;
+
+    const btnTransport = document.getElementById('btnTransport');
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const scopeCtx = scopeCanvas.getContext('2d');
+    const meterOutput = document.getElementById('meterOutput');
+
+    document.getElementById('selectMode').addEventListener('change', (e) => {
+      engine.params.mode = e.target.value;
+    });
+
+    document.getElementById('knobPitch').addEventListener('input', (e) => {
+      const norm = parseFloat(e.target.value);
+      engine.params.pitchBase = 40 * Math.pow(2, norm * 5.64);
+    });
+
+    document.getElementById('knobPitchFine').addEventListener('input', (e) => {
+      engine.params.pitchFineSemis = (parseFloat(e.target.value) - 0.5) * 2;
+    });
+
+    document.getElementById('knobWs1').addEventListener('input', (e) => {
+      engine.params.ws1 = parseFloat(e.target.value);
+    });
+
+    document.getElementById('knobWs2').addEventListener('input', (e) => {
+      engine.params.ws2 = parseFloat(e.target.value);
+    });
+
+    document.getElementById('sliderLfoRate').addEventListener('input', (e) => {
+      engine.params.lfoRateNorm = parseFloat(e.target.value);
+    });
+
+    document.getElementById('selectLfoRange').addEventListener('change', (e) => {
+      engine.params.lfoRange = e.target.value;
+    });
+
+    document.getElementById('sliderRunglerRate').addEventListener('input', (e) => {
+      engine.params.runglerRateNorm = parseFloat(e.target.value);
+    });
+
+    document.getElementById('btnRunglerFreeze').addEventListener('click', (e) => {
+      engine.params.runglerFrozen = !engine.params.runglerFrozen;
+      e.target.classList.toggle('active');
+      e.target.textContent = engine.params.runglerFrozen ? 'Chaos Frozen' : 'Freeze Chaos';
+    });
+
+    document.getElementById('selectPitchModSource').addEventListener('change', (e) => {
+      engine.params.pitchModSource = e.target.value;
+    });
+
+    document.getElementById('sliderPitchModDepth').addEventListener('input', (e) => {
+      engine.params.pitchModDepthNorm = parseFloat(e.target.value);
+      document.getElementById('valuePitchModDepth').textContent = Math.round(e.target.value * 100) + '%';
+    });
+
+    document.getElementById('selectWs1ModSource').addEventListener('change', (e) => {
+      engine.params.ws1ModSource = e.target.value;
+    });
+
+    document.getElementById('sliderWs1ModDepth').addEventListener('input', (e) => {
+      engine.params.ws1ModDepthNorm = parseFloat(e.target.value);
+      document.getElementById('valueWs1ModDepth').textContent = Math.round(e.target.value * 100) + '%';
+    });
+
+    document.getElementById('selectWs2ModSource').addEventListener('change', (e) => {
+      engine.params.ws2ModSource = e.target.value;
+    });
+
+    document.getElementById('sliderWs2ModDepth').addEventListener('input', (e) => {
+      engine.params.ws2ModDepthNorm = parseFloat(e.target.value);
+      document.getElementById('valueWs2ModDepth').textContent = Math.round(e.target.value * 100) + '%';
+    });
+
+    document.getElementById('sliderOutputLevel').addEventListener('input', (e) => {
+      engine.params.outputLevel = parseFloat(e.target.value);
+      engine.updateGain();
+    });
+
+    document.getElementById('toggleLimiter').addEventListener('change', (e) => {
+      engine.params.limiterOn = e.target.checked;
+    });
+
+    btnTransport.addEventListener('click', async () => {
+      if (!engine.ctx) {
+        await engine.init();
+      }
+
+      if (engine.running) {
+        engine.stop();
+        btnTransport.textContent = 'Start Audio';
+        btnTransport.classList.remove('running');
+        cancelAnimationFrame(scopeAnimationId);
+      } else {
+        engine.start();
+        btnTransport.textContent = 'Stop Audio';
+        btnTransport.classList.add('running');
+        drawScope();
+      }
+    });
+
+    function drawScope() {
+      scopeAnimationId = requestAnimationFrame(drawScope);
+
+      if (!engine.analyser) return;
+
+      const bufferLength = engine.analyser.fftSize;
+      const dataArray = new Float32Array(bufferLength);
+      engine.analyser.getFloatTimeDomainData(dataArray);
+
+      scopeCtx.fillStyle = '#000000';
+      scopeCtx.fillRect(0, 0, scopeCanvas.width, scopeCanvas.height);
+
+      scopeCtx.lineWidth = 2;
+      scopeCtx.strokeStyle = '#ff69b4';
+      scopeCtx.shadowBlur = 10;
+      scopeCtx.shadowColor = '#ff69b4';
+      scopeCtx.beginPath();
+
+      const sliceWidth = scopeCanvas.width / bufferLength;
+      let x = 0;
+
+      for (let i = 0; i < bufferLength; i++) {
+        const v = (dataArray[i] + 1) / 2;
+        const y = v * scopeCanvas.height;
+
+        if (i === 0) {
+          scopeCtx.moveTo(x, y);
+        } else {
+          scopeCtx.lineTo(x, y);
+        }
+
+        x += sliceWidth;
+      }
+
+      scopeCtx.stroke();
+
+      const rms = Math.sqrt(dataArray.reduce((sum, val) => sum + val * val, 0) / dataArray.length);
+      meterOutput.style.width = (rms * 200) + '%';
+    }
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
